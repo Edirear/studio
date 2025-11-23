@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Edirear Studio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- Google API -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script src="https://apis.google.com/js/api.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #00ff66;
+            --secondary-color: #00cc55;
+            --bg-dark: #000;
+            --bg-card: #111;
+            --bg-input: #222;
+            --border-color: #333;
+            --text-light: #fff;
+            --text-gray: #aaa;
+            --error-color: #ff5555;
+            --success-color: #00ff66;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        header {
+            padding: 15px 20px;
+            background: var(--bg-card);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-color);
+        }
+
+        .user-name {
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            margin-top: 70px;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Main Content */
+        .main-content {
+            width: 100%;
+            padding: 30px;
+            transition: all 0.3s;
+        }
+
+        /* Login Section */
+        #loginSection {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .login-title {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .login-subtitle {
+            color: var(--text-gray);
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            border: none;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 0;
+            width: 100%;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 255, 102, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Dashboard */
+        #dashboard {
+            display: none;
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 i {
+            font-size: 22px;
+        }
+
+        /* Channel Info */
+        .channel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .channel-logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-right: 25px;
+            border: 3px solid var(--primary-color);
+        }
+
+        .channel-info {
+            flex: 1;
+        }
+
+        .channel-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .channel-stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: rgba(0, 255, 102, 0.1);
+            padding: 10px 15px;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .stat-value {
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-gray);
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .video-card, .short-card, .post-card {
+            background: var(--bg-input);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .video-card:hover, .short-card:hover, .post-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .video-thumb, .short-thumb, .post-thumb {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .short-thumb {
+            height: 320px;
+        }
+
+        .video-info, .short-info, .post-info {
+            padding: 15px;
+        }
+
+        .video-title, .short-title, .post-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .video-stats, .short-stats, .post-stats {
+            font-size: 14px;
+            color: var(--text-gray);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Upload Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-light);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 12px 15px;
+            background: var(--bg-input);
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-input-label:hover {
+            border-color: var(--primary-color);
+            background: rgba(0, 255, 102, 0.05);
+        }
+
+        /* Status Messages */
+        .status-message {
+            margin-top: 15px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .success {
+            background: rgba(0, 255, 102, 0.2);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .error {
+            background: rgba(255, 0, 0, 0.2);
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+
+        .loading {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+        }
+
+        /* Analytics Styles */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .analytics-card {
+            background: var(--bg-input);
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .analytics-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+
+        .analytics-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .analytics-label {
+            color: var(--text-gray);
+            font-size: 14px;
+        }
+
+        .video-performance {
+            margin-top: 20px;
+        }
+
+        .performance-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .performance-item:last-child {
+            border-bottom: none;
+        }
+
+        .performance-title {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .performance-views {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-left: 15px;
+        }
+
+        /* Upload Tabs */
+        .upload-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .upload-tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .upload-tab.active {
+            border-bottom: 3px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .upload-tab:hover {
+            background: rgba(0, 255, 102, 0.1);
+        }
+
+        .upload-tab-content {
+            display: none;
+        }
+
+        .upload-tab-content.active {
+            display: block;
+        }
+
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--bg-card);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            flex: 1;
+            max-width: 100px;
+        }
+
+        .nav-item.active {
+            background: rgba(0, 255, 102, 0.2);
+        }
+
+        .nav-item:hover {
+            background: rgba(0, 255, 102, 0.1);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+            color: var(--text-gray);
+        }
+
+        .nav-item.active .nav-icon {
+            color: var(--primary-color);
+        }
+
+        .nav-label {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        .nav-item.active .nav-label {
+            color: var(--primary-color);
+        }
+
+        /* Content Tabs */
+        .content-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .content-tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .content-tab.active {
+            border-bottom: 3px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .content-tab:hover {
+            background: rgba(0, 255, 102, 0.1);
+        }
+
+        .content-tab-content {
+            display: none;
+        }
+
+        .content-tab-content.active {
+            display: block;
+        }
+
+        /* Country Views */
+        .country-views {
+            margin-top: 20px;
+        }
+
+        .country-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .country-item:last-child {
+            border-bottom: none;
+        }
+
+        .country-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .country-views {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-left: 15px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .channel-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .channel-logo {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+
+            .channel-stats {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .user-name {
+                display: none;
+            }
+
+            .login-card {
+                padding: 30px 20px;
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content {
+                padding: 20px;
+                padding-bottom: 80px; /* Space for bottom nav */
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid var(--primary-color);
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-gray);
+        }
+
+        .empty-state i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            color: var(--border-color);
+        }
+    </style>
+
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-play-circle"></i>
+            <span>EdirearStudio</span>
+        </div>
+        <div class="user-info" id="userInfo" style="display: none;">
+            <img id="userAvatar" class="user-avatar" src="" alt="User Avatar">
+            <span class="user-name" id="userName"></span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Login Section -->
+            <div id="loginSection">
+                <div class="login-card">
+                    <h1 class="login-title">Welcome to Edirear Studio</h1>
+                    <p class="login-subtitle">Manage your YouTube channel with ease</p>
+                    <button class="btn" onclick="googleLogin()">
+                        <i class="fab fa-google"></i> Sign in with Google
+                    </button>
+                    <p style="margin-top: 20px; color: var(--text-gray); font-size: 14px;">
+                        You'll stay signed in even after closing the browser
+                    </p>
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashboard">
+                <!-- Dashboard Section -->
+                <div class="content-section active" id="dashboardSection">
+                    <div class="card">
+                        <h2><i class="fas fa-tachometer-alt"></i> Channel Dashboard</h2>
+                        <div class="channel-header">
+                            <img id="channelLogo" class="channel-logo" src="" alt="Channel Logo">
+                            <div class="channel-info">
+                                <div class="channel-name" id="channelName"></div>
+                                <div class="channel-stats">
+                                    <div class="stat">
+                                        <div class="stat-value" id="subsCount">0</div>
+                                        <div class="stat-label">Subscribers</div>
+                                    </div>
+                                    <div class="stat">
+                                        <div class="stat-value" id="viewsCount">0</div>
+                                        <div class="stat-label">Total Views</div>
+                                    </div>
+                                    <div class="stat">
+                                        <div class="stat-value" id="videosCount">0</div>
+                                        <div class="stat-label">Videos</div>
+                                    </div>
+                                    <div class="stat">
+                                        <div class="stat-value" id="shortsCount">0</div>
+                                        <div class="stat-label">Shorts</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="channelId">Channel ID</label>
+                            <input type="text" id="channelId" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="channelDescription">Channel Description</label>
+                            <textarea id="channelDescription" readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Section -->
+                <div class="content-section" id="contentSection">
+                    <div class="content-tabs">
+                        <div class="content-tab active" data-tab="videos">Videos</div>
+                        <div class="content-tab" data-tab="shorts">Shorts</div>
+                        <div class="content-tab" data-tab="posts">Posts</div>
+                    </div>
+                    
+                    <!-- Videos Tab -->
+                    <div class="content-tab-content active" id="videosTab">
+                        <div class="card">
+                            <h2><i class="fas fa-play-circle"></i> Your Videos</h2>
+                            <div id="videosLoading" class="status-message loading" style="display: none;">
+                                <div class="spinner"></div>
+                                <div>Loading your videos...</div>
+                            </div>
+                            <div class="content-grid" id="videosGrid"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Shorts Tab -->
+                    <div class="content-tab-content" id="shortsTab">
+                        <div class="card">
+                            <h2><i class="fas fa-film"></i> Your Shorts</h2>
+                            <div id="shortsLoading" class="status-message loading" style="display: none;">
+                                <div class="spinner"></div>
+                                <div>Loading your shorts...</div>
+                            </div>
+                            <div class="content-grid" id="shortsGrid"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Posts Tab -->
+                    <div class="content-tab-content" id="postsTab">
+                        <div class="card">
+                            <h2><i class="fas fa-newspaper"></i> Your Posts</h2>
+                            <div id="postsLoading" class="status-message loading" style="display: none;">
+                                <div class="spinner"></div>
+                                <div>Loading your posts...</div>
+                            </div>
+                            <div class="content-grid" id="postsGrid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Section -->
+                <div class="content-section" id="analyticsSection">
+                    <div class="card">
+                        <h2><i class="fas fa-chart-bar"></i> Channel Analytics</h2>
+                        <div class="analytics-grid">
+                            <div class="analytics-card">
+                                <div class="analytics-title">Total Views</div>
+                                <div class="analytics-value" id="analyticsTotalViews">0</div>
+                                <div class="analytics-label">All-time views</div>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="analytics-title">Total Videos</div>
+                                <div class="analytics-value" id="analyticsTotalVideos">0</div>
+                                <div class="analytics-label">Videos uploaded</div>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="analytics-title">Total Shorts</div>
+                                <div class="analytics-value" id="analyticsTotalShorts">0</div>
+                                <div class="analytics-label">Shorts uploaded</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2><i class="fas fa-chart-line"></i> Video Performance</h2>
+                        <div id="analyticsLoading" class="status-message loading" style="display: none;">
+                            <div class="spinner"></div>
+                            <div>Loading analytics data...</div>
+                        </div>
+                        <div class="video-performance" id="videoPerformance"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2><i class="fas fa-globe"></i> Views by Country</h2>
+                        <div id="countryViewsLoading" class="status-message loading" style="display: none;">
+                            <div class="spinner"></div>
+                            <div>Loading country data...</div>
+                        </div>
+                        <div class="country-views" id="countryViews"></div>
+                    </div>
+                </div>
+
+                <!-- Upload Section -->
+                <div class="content-section" id="uploadSection">
+                    <div class="card">
+                        <h2><i class="fas fa-upload"></i> Upload Content</h2>
+                        
+                        <div class="upload-tabs">
+                            <div class="upload-tab active" data-tab="video">Upload Video</div>
+                            <div class="upload-tab" data-tab="short">Upload Short</div>
+                        </div>
+                        
+                        <!-- Video Upload Form -->
+                        <div class="upload-tab-content active" id="videoUploadForm">
+                            <div class="form-group">
+                                <label class="form-label" for="videoTitle">Video Title</label>
+                                <input type="text" id="videoTitle" placeholder="Enter video title">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="videoDesc">Video Description</label>
+                                <textarea id="videoDesc" placeholder="Enter video description"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="privacyStatus">Privacy Setting</label>
+                                <select id="privacyStatus">
+                                    <option value="public">Public</option>
+                                    <option value="unlisted">Unlisted</option>
+                                    <option value="private">Private</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Select Video File</label>
+                                <div class="file-input-wrapper">
+                                    <input type="file" id="videoFile" accept="video/*">
+                                    <div class="file-input-label" id="videoFileInputLabel">
+                                        <i class="fas fa-cloud-upload-alt"></i> Choose a video file
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn" onclick="uploadVideo()">
+                                <i class="fas fa-upload"></i> Upload Video
+                            </button>
+                        </div>
+                        
+                        <!-- Short Upload Form -->
+                        <div class="upload-tab-content" id="shortUploadForm">
+                            <div class="form-group">
+                                <label class="form-label" for="shortTitle">Short Title</label>
+                                <input type="text" id="shortTitle" placeholder="Enter short title">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="shortDesc">Short Description</label>
+                                <textarea id="shortDesc" placeholder="Enter short description"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="shortPrivacyStatus">Privacy Setting</label>
+                                <select id="shortPrivacyStatus">
+                                    <option value="public">Public</option>
+                                    <option value="unlisted">Unlisted</option>
+                                    <option value="private">Private</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Select Short Video File</label>
+                                <div class="file-input-wrapper">
+                                    <input type="file" id="shortFile" accept="video/*">
+                                    <div class="file-input-label" id="shortFileInputLabel">
+                                        <i class="fas fa-cloud-upload-alt"></i> Choose a short video file
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn" onclick="uploadShort()">
+                                <i class="fas fa-upload"></i> Upload Short
+                            </button>
+                        </div>
+                        
+                        <div id="uploadStatus" class="status-message"></div>
+                    </div>
+                </div>
+                
+                <!-- Revenue Section -->
+                <div class="content-section" id="revenueSection">
+                    <div class="card">
+                        <h2><i class="fas fa-dollar-sign"></i> Revenue Analytics</h2>
+                        <div class="analytics-grid">
+                            <div class="analytics-card">
+                                <div class="analytics-title">Estimated Revenue</div>
+                                <div class="analytics-value" id="estimatedRevenue">$0.00</div>
+                                <div class="analytics-label">Last 28 days</div>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="analytics-title">Ad Impressions</div>
+                                <div class="analytics-value" id="adImpressions">0</div>
+                                <div class="analytics-label">Last 28 days</div>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="analytics-title">CPM</div>
+                                <div class="analytics-value" id="cpmRate">$0.00</div>
+                                <div class="analytics-label">Cost per 1000 impressions</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2><i class="fas fa-chart-pie"></i> Revenue by Source</h2>
+                        <div id="revenueLoading" class="status-message loading" style="display: none;">
+                            <div class="spinner"></div>
+                            <div>Loading revenue data...</div>
+                        </div>
+                        <div class="video-performance" id="revenueSources"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav" id="bottomNav" style="display: none;">
+        <div class="nav-item active" data-section="dashboard">
+            <i class="fas fa-tachometer-alt nav-icon"></i>
+            <span class="nav-label">Dashboard</span>
+        </div>
+        <div class="nav-item" data-section="content">
+            <i class="fas fa-play-circle nav-icon"></i>
+            <span class="nav-label">Content</span>
+        </div>
+        <div class="nav-item" data-section="upload">
+            <i class="fas fa-upload nav-icon"></i>
+            <span class="nav-label">Upload</span>
+        </div>
+        <div class="nav-item" data-section="analytics">
+            <i class="fas fa-chart-bar nav-icon"></i>
+            <span class="nav-label">Analytics</span>
+        </div>
+        <div class="nav-item" data-section="revenue">
+            <i class="fas fa-dollar-sign nav-icon"></i>
+            <span class="nav-label">Revenue</span>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CLIENT_ID = "380562358749-dgepdvs51caf2j64ds0iti3qp06j7k4n.apps.googleusercontent.com";
+        const API_KEY = "AIzaSyAiq3RJkLkF1SL9TBy-Rw_VOW6CWh_XHbU";
+        const SCOPES = "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload";
+        
+        // Global variables
+        let accessToken = "";
+        let currentChannel = null;
+        let tokenClient;
+        let videosData = [];
+        let shortsData = [];
+        let postsData = [];
+
+        // Initialize the application
+        function init() {
+            // Set up bottom navigation
+            setupBottomNav();
+            
+            // Set up file input display
+            setupFileInput();
+            
+            // Set up upload tabs
+            setupUploadTabs();
+            
+            // Set up content tabs
+            setupContentTabs();
+            
+            // Initialize Google API client
+            initializeGapi();
+            
+            // Check if user is already signed in
+            checkExistingAuth();
+        }
+
+        // Set up bottom navigation
+        function setupBottomNav() {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    // Remove active class from all items
+                    document.querySelectorAll('.nav-item').forEach(el => {
+                        el.classList.remove('active');
+                    });
+                    
+                    // Add active class to clicked item
+                    this.classList.add('active');
+                    
+                    // Hide all content sections
+                    document.querySelectorAll('.content-section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    
+                    // Show the selected section
+                    const sectionId = this.getAttribute('data-section') + 'Section';
+                    document.getElementById(sectionId).classList.add('active');
+                });
+            });
+        }
+
+        // Set up file input display
+        function setupFileInput() {
+            const videoFileInput = document.getElementById('videoFile');
+            const videoFileInputLabel = document.getElementById('videoFileInputLabel');
+            
+            videoFileInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    videoFileInputLabel.innerHTML = `<i class="fas fa-file-video"></i> ${this.files[0].name}`;
+                } else {
+                    videoFileInputLabel.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Choose a video file`;
+                }
+            });
+            
+            const shortFileInput = document.getElementById('shortFile');
+            const shortFileInputLabel = document.getElementById('shortFileInputLabel');
+            
+            shortFileInput.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    shortFileInputLabel.innerHTML = `<i class="fas fa-film"></i> ${this.files[0].name}`;
+                } else {
+                    shortFileInputLabel.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Choose a short video file`;
+                }
+            });
+        }
+
+        // Set up upload tabs
+        function setupUploadTabs() {
+            document.querySelectorAll('.upload-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    document.querySelectorAll('.upload-tab').forEach(el => {
+                        el.classList.remove('active');
+                    });
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Hide all tab contents
+                    document.querySelectorAll('.upload-tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Show the selected tab content
+                    const tabId = this.getAttribute('data-tab') + 'UploadForm';
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+        }
+
+        // Set up content tabs
+        function setupContentTabs() {
+            document.querySelectorAll('.content-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    document.querySelectorAll('.content-tab').forEach(el => {
+                        el.classList.remove('active');
+                    });
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Hide all tab contents
+                    document.querySelectorAll('.content-tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Show the selected tab content
+                    const tabId = this.getAttribute('data-tab') + 'Tab';
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+        }
+
+        // Initialize Google API client
+        function initializeGapi() {
+            gapi.load('client', {
+                callback: function() {
+                    gapi.client.init({
+                        apiKey: API_KEY,
+                        discoveryDocs: ["https://www.googleapis.com/discovery/v1/apis/youtube/v3/rest"]
+                    }).then(function() {
+                        console.log("GAPI client initialized");
+                    }).catch(function(error) {
+                        console.error("Error initializing GAPI client:", error);
+                    });
+                },
+                onerror: function() {
+                    console.error("Failed to load GAPI client");
+                }
+            });
+        }
+
+        // Check if user is already signed in
+        function checkExistingAuth() {
+            const savedToken = localStorage.getItem('youtube_access_token');
+            const savedUser = localStorage.getItem('youtube_user_info');
+            
+            if (savedToken && savedUser) {
+                try {
+                    const userInfo = JSON.parse(savedUser);
+                    accessToken = savedToken;
+                    
+                    // Show user info in header
+                    document.getElementById('userAvatar').src = userInfo.picture;
+                    document.getElementById('userName').textContent = userInfo.name;
+                    document.getElementById('userInfo').style.display = 'flex';
+                    
+                    // Switch to dashboard
+                    document.getElementById('loginSection').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'block';
+                    document.getElementById('bottomNav').style.display = 'flex';
+                    
+                    // Load channel data
+                    loadChannelData();
+                } catch (e) {
+                    console.error("Error parsing saved user info:", e);
+                    clearSavedAuth();
+                }
+            }
+        }
+
+        // Clear saved authentication data
+        function clearSavedAuth() {
+            localStorage.removeItem('youtube_access_token');
+            localStorage.removeItem('youtube_user_info');
+            accessToken = "";
+        }
+
+        // Google Login
+        function googleLogin() {
+            tokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: CLIENT_ID,
+                scope: SCOPES,
+                callback: (response) => {
+                    if (response.error) {
+                        console.error("Login error:", response.error);
+                        showStatus("Login failed: " + response.error, "error");
+                        return;
+                    }
+                    
+                    accessToken = response.access_token;
+                    
+                    // Get user info
+                    fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                        headers: {
+                            'Authorization': `Bearer ${accessToken}`
+                        }
+                    })
+                    .then(res => res.json())
+                    .then(userInfo => {
+                        // Save token and user info to localStorage
+                        localStorage.setItem('youtube_access_token', accessToken);
+                        localStorage.setItem('youtube_user_info', JSON.stringify(userInfo));
+                        
+                        // Show user info in header
+                        document.getElementById('userAvatar').src = userInfo.picture;
+                        document.getElementById('userName').textContent = userInfo.name;
+                        document.getElementById('userInfo').style.display = 'flex';
+                        
+                        // Switch to dashboard
+                        document.getElementById('loginSection').style.display = 'none';
+                        document.getElementById('dashboard').style.display = 'block';
+                        document.getElementById('bottomNav').style.display = 'flex';
+                        
+                        // Load channel data
+                        loadChannelData();
+                    })
+                    .catch(error => {
+                        console.error("Error fetching user info:", error);
+                        showStatus("Error fetching user information", "error");
+                    });
+                }
+            });
+            
+            tokenClient.requestAccessToken();
+        }
+
+        // Load channel data
+        function loadChannelData() {
+            showStatus("Loading channel information...", "loading", "dashboardSection");
+            
+            gapi.client.youtube.channels.list({
+                part: "snippet,statistics,contentDetails",
+                mine: true
+            }).then(response => {
+                console.log("Channel response:", response);
+                
+                if (!response.result.items || response.result.items.length === 0) {
+                    showStatus("No YouTube channel found for this account!", "error", "dashboardSection");
+                    return;
+                }
+
+                currentChannel = response.result.items[0];
+                const playlistId = currentChannel.contentDetails.relatedPlaylists.uploads;
+
+                // Display channel information
+                document.getElementById("channelLogo").src = currentChannel.snippet.thumbnails.medium.url;
+                document.getElementById("channelName").textContent = currentChannel.snippet.title;
+                document.getElementById("subsCount").textContent = formatNumber(currentChannel.statistics.subscriberCount);
+                document.getElementById("viewsCount").textContent = formatNumber(currentChannel.statistics.viewCount);
+                document.getElementById("videosCount").textContent = formatNumber(currentChannel.statistics.videoCount);
+                document.getElementById("channelId").value = currentChannel.id;
+                document.getElementById("channelDescription").value = currentChannel.snippet.description || "No description available";
+
+                // Clear status
+                clearStatus("dashboardSection");
+                
+                // Fetch videos and shorts
+                fetchVideos(playlistId);
+                fetchShorts();
+                fetchPosts();
+                
+                // Load analytics data
+                loadAnalytics();
+                loadRevenueData();
+            }).catch(error => {
+                console.error("Error fetching channel info:", error);
+                showStatus("Error fetching channel information: " + error.result.error.message, "error", "dashboardSection");
+            });
+        }
+
+        // Format large numbers with commas
+        function formatNumber(num) {
+            return parseInt(num).toLocaleString();
+        }
+
+        // Fetch videos
+        function fetchVideos(playlistId) {
+            showStatus("Loading videos...", "loading", "contentSection");
+            
+            gapi.client.youtube.playlistItems.list({
+                part: "snippet,contentDetails",
+                playlistId: playlistId,
+                maxResults: 20
+            }).then(response => {
+                console.log("Videos response:", response);
+                
+                const videosGrid = document.getElementById("videosGrid");
+                videosGrid.innerHTML = "";
+                
+                if (response.result.items && response.result.items.length > 0) {
+                    videosData = [];
+                    
+                    response.result.items.forEach(item => {
+                        // Skip shorts
+                        if (item.snippet.title && item.snippet.title.toLowerCase().includes("#shorts")) {
+                            return;
+                        }
+                        
+                        const videoId = item.contentDetails.videoId;
+                        videosData.push({
+                            id: videoId,
+                            snippet: item.snippet
+                        });
+                        
+                        const videoCard = createVideoCard(item.snippet, videoId);
+                        videosGrid.appendChild(videoCard);
+                    });
+                } else {
+                    videosGrid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-video-slash"></i>
+                            <h3>No Videos Found</h3>
+                            <p>You haven't uploaded any videos yet.</p>
+                        </div>
+                    `;
+                }
+                
+                clearStatus("contentSection");
+            }).catch(error => {
+                console.error("Error fetching videos:", error);
+                showStatus("Error loading videos", "error", "contentSection");
+            });
+        }
+
+        // Fetch shorts
+        function fetchShorts() {
+            showStatus("Loading shorts...", "loading", "contentSection");
+            
+            gapi.client.youtube.search.list({
+                part: "snippet",
+                channelId: currentChannel.id,
+                maxResults: 20,
+                type: "video"
+            }).then(response => {
+                console.log("Shorts response:", response);
+                
+                const shortsGrid = document.getElementById("shortsGrid");
+                shortsGrid.innerHTML = "";
+                shortsData = [];
+                
+                if (response.result.items && response.result.items.length > 0) {
+                    response.result.items.forEach(item => {
+                        // Identify shorts by title containing #shorts
+                        if (item.snippet.title && item.snippet.title.toLowerCase().includes("#shorts")) {
+                            const videoId = item.id.videoId;
+                            shortsData.push({
+                                id: videoId,
+                                snippet: item.snippet
+                            });
+                            
+                            const shortCard = createShortCard(item.snippet, videoId);
+                            shortsGrid.appendChild(shortCard);
+                        }
+                    });
+                }
+                
+                if (shortsData.length === 0) {
+                    shortsGrid.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-film"></i>
+                            <h3>No Shorts Found</h3>
+                            <p>You haven't uploaded any shorts yet.</p>
+                        </div>
+                    `;
+                }
+                
+                // Update shorts count in dashboard
+                document.getElementById("shortsCount").textContent = formatNumber(shortsData.length);
+                
+                clearStatus("contentSection");
+            }).catch(error => {
+                console.error("Error fetching shorts:", error);
+                showStatus("Error loading shorts", "error", "contentSection");
+            });
+        }
+
+        // Fetch posts (community posts)
+        function fetchPosts() {
+            showStatus("Loading posts...", "loading", "contentSection");
+            
+            // Note: YouTube API doesn't directly provide community posts for a channel
+            // This is a placeholder for future implementation
+            const postsGrid = document.getElementById("postsGrid");
+            postsGrid.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-newspaper"></i>
+                    <h3>Posts Feature Coming Soon</h3>
+                    <p>Community posts management will be available in a future update.</p>
+                </div>
+            `;
+            
+            clearStatus("contentSection");
+        }
+
+        // Create video card element
+        function createVideoCard(snippet, videoId) {
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            
+            card.innerHTML = `
+                <img src="${snippet.thumbnails.medium.url}" class="video-thumb" alt="Video Thumbnail">
+                <div class="video-info">
+                    <div class="video-title">${snippet.title}</div>
+                    <div class="video-stats">
+                        <span>${new Date(snippet.publishedAt).toLocaleDateString()}</span>
+                    </div>
+                </div>
+            `;
+            
+            // Add click event to open video on YouTube
+            card.addEventListener('click', function() {
+                window.open(`https://www.youtube.com/watch?v=${videoId}`, '_blank');
+            });
+            
+            return card;
+        }
+
+        // Create short card element
+        function createShortCard(snippet, videoId) {
+            const card = document.createElement('div');
+            card.className = 'short-card';
+            
+            card.innerHTML = `
+                <img src="${snippet.thumbnails.medium.url}" class="short-thumb" alt="Short Thumbnail">
+                <div class="short-info">
+                    <div class="short-title">${snippet.title}</div>
+                    <div class="short-stats">
+                        <span>${new Date(snippet.publishedAt).toLocaleDateString()}</span>
+                    </div>
+                </div>
+            `;
+            
+            // Add click event to open short on YouTube
+            card.addEventListener('click', function() {
+                window.open(`https://www.youtube.com/shorts/${videoId}`, '_blank');
+            });
+            
+            return card;
+        }
+
+        // Load analytics data
+        function loadAnalytics() {
+            showStatus("Loading analytics...", "loading", "analyticsSection");
+            
+            // Update basic analytics
+            document.getElementById("analyticsTotalViews").textContent = formatNumber(currentChannel.statistics.viewCount);
+            document.getElementById("analyticsTotalVideos").textContent = formatNumber(currentChannel.statistics.videoCount);
+            document.getElementById("analyticsTotalShorts").textContent = formatNumber(shortsData.length);
+            
+            // Fetch video statistics for performance data
+            if (videosData.length > 0) {
+                const videoIds = videosData.map(video => video.id).join(',');
+                
+                gapi.client.youtube.videos.list({
+                    part: "statistics",
+                    id: videoIds
+                }).then(response => {
+                    console.log("Video stats response:", response);
+                    
+                    const videoPerformance = document.getElementById("videoPerformance");
+                    videoPerformance.innerHTML = "";
+                    
+                    if (response.result.items && response.result.items.length > 0) {
+                        response.result.items.forEach(video => {
+                            const videoInfo = videosData.find(v => v.id === video.id);
+                            
+                            if (videoInfo) {
+                                const performanceItem = document.createElement('div');
+                                performanceItem.className = 'performance-item';
+                                
+                                performanceItem.innerHTML = `
+                                    <div class="performance-title">${videoInfo.snippet.title}</div>
+                                    <div class="performance-views">${formatNumber(video.statistics.viewCount)} views</div>
+                                `;
+                                
+                                videoPerformance.appendChild(performanceItem);
+                            }
+                        });
+                    } else {
+                        videoPerformance.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-chart-bar"></i>
+                                <h3>No Performance Data</h3>
+                                <p>We couldn't load performance data for your videos.</p>
+                            </div>
+                        `;
+                    }
+                    
+                    // Load country views data
+                    loadCountryViews();
+                    
+                    clearStatus("analyticsSection");
+                }).catch(error => {
+                    console.error("Error fetching video stats:", error);
+                    clearStatus("analyticsSection");
+                });
+            } else {
+                clearStatus("analyticsSection");
+            }
+        }
+
+        // Load country views data
+        function loadCountryViews() {
+            showStatus("Loading country data...", "loading", "analyticsSection");
+            
+            // Note: This would require additional API permissions and setup
+            // This is a placeholder for future implementation
+            const countryViews = document.getElementById("countryViews");
+            countryViews.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-globe"></i>
+                    <h3>Country Data Coming Soon</h3>
+                    <p>Geographic view analytics will be available in a future update.</p>
+                </div>
+            `;
+            
+            clearStatus("analyticsSection");
+        }
+
+        // Load revenue data
+        function loadRevenueData() {
+            showStatus("Loading revenue data...", "loading", "revenueSection");
+            
+            // Note: This would require additional API permissions and setup
+            // This is a placeholder for future implementation
+            const revenueSources = document.getElementById("revenueSources");
+            revenueSources.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-dollar-sign"></i>
+                    <h3>Revenue Analytics Coming Soon</h3>
+                    <p>Revenue tracking will be available in a future update.</p>
+                </div>
+            `;
+            
+            clearStatus("revenueSection");
+        }
+
+        // Upload video
+        function uploadVideo() {
+            const file = document.getElementById("videoFile").files[0];
+            if (!file) {
+                showStatus("Please select a video file to upload", "error", "uploadSection");
+                return;
+            }
+
+            const title = document.getElementById("videoTitle").value;
+            if (!title) {
+                showStatus("Please enter a video title", "error", "uploadSection");
+                return;
+            }
+
+            const description = document.getElementById("videoDesc").value;
+            const privacyStatus = document.getElementById("privacyStatus").value;
+
+            showStatus("Uploading video...", "loading", "uploadSection");
+
+            const metadata = {
+                snippet: {
+                    title: title,
+                    description: description
+                },
+                status: {
+                    privacyStatus: privacyStatus
+                }
+            };
+
+            const form = new FormData();
+            form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+            form.append("file", file);
+
+            fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=multipart&part=snippet,status", {
+                method: "POST",
+                headers: {
+                    Authorization: "Bearer " + accessToken
+                },
+                body: form
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    showStatus("Upload Failed: " + data.error.message, "error", "uploadSection");
+                } else {
+                    showStatus("Video uploaded successfully!", "success", "uploadSection");
+                    
+                    // Clear form
+                    document.getElementById("videoTitle").value = "";
+                    document.getElementById("videoDesc").value = "";
+                    document.getElementById("videoFile").value = "";
+                    document.getElementById("videoFileInputLabel").innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Choose a video file`;
+                    
+                    // Refresh the video list and analytics
+                    if (currentChannel) {
+                        const playlistId = currentChannel.contentDetails.relatedPlaylists.uploads;
+                        fetchVideos(playlistId);
+                        fetchShorts();
+                        loadAnalytics();
+                    }
+                }
+            })
+            .catch(err => {
+                console.error("Upload error:", err);
+                showStatus("Upload failed. Please try again.", "error", "uploadSection");
+            });
+        }
+
+        // Upload short
+        function uploadShort() {
+            const file = document.getElementById("shortFile").files[0];
+            if (!file) {
+                showStatus("Please select a short video file to upload", "error", "uploadSection");
+                return;
+            }
+
+            const title = document.getElementById("shortTitle").value;
+            if (!title) {
+                showStatus("Please enter a short title", "error", "uploadSection");
+                return;
+            }
+
+            const description = document.getElementById("shortDesc").value;
+            const privacyStatus = document.getElementById("shortPrivacyStatus").value;
+
+            showStatus("Uploading short...", "loading", "uploadSection");
+
+            const metadata = {
+                snippet: {
+                    title: title + " #shorts",
+                    description: description
+                },
+                status: {
+                    privacyStatus: privacyStatus
+                }
+            };
+
+            const form = new FormData();
+            form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+            form.append("file", file);
+
+            fetch("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=multipart&part=snippet,status", {
+                method: "POST",
+                headers: {
+                    Authorization: "Bearer " + accessToken
+                },
+                body: form
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    showStatus("Upload Failed: " + data.error.message, "error", "uploadSection");
+                } else {
+                    showStatus("Short uploaded successfully!", "success", "uploadSection");
+                    
+                    // Clear form
+                    document.getElementById("shortTitle").value = "";
+                    document.getElementById("shortDesc").value = "";
+                    document.getElementById("shortFile").value = "";
+                    document.getElementById("shortFileInputLabel").innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Choose a short video file`;
+                    
+                    // Refresh the shorts list and analytics
+                    if (currentChannel) {
+                        const playlistId = currentChannel.contentDetails.relatedPlaylists.uploads;
+                        fetchVideos(playlistId);
+                        fetchShorts();
+                        loadAnalytics();
+                    }
+                }
+            })
+            .catch(err => {
+                console.error("Upload error:", err);
+                showStatus("Upload failed. Please try again.", "error", "uploadSection");
+            });
+        }
+
+        // Show status message
+        function showStatus(message, type, section) {
+            let statusElement;
+            
+            if (section) {
+                statusElement = document.querySelector(`#${section} .status-message`);
+            } else {
+                statusElement = document.getElementById("uploadStatus");
+            }
+            
+            if (statusElement) {
+                statusElement.textContent = message;
+                statusElement.className = "status-message " + type;
+                statusElement.style.display = "block";
+            }
+        }
+
+        // Clear status message
+        function clearStatus(section) {
+            let statusElement;
+            
+            if (section) {
+                statusElement = document.querySelector(`#${section} .status-message`);
+            } else {
+                statusElement = document.getElementById("uploadStatus");
+            }
+            
+            if (statusElement) {
+                statusElement.style.display = "none";
+            }
+        }
+
+        // Logout function
+        function logout() {
+            // Clear saved data
+            clearSavedAuth();
+            
+            // Revoke Google token
+            if (accessToken) {
+                google.accounts.oauth2.revoke(accessToken, () => {
+                    console.log("Access token revoked");
+                });
+            }
+            
+            // Reset UI
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('userInfo').style.display = 'none';
+            document.getElementById('bottomNav').style.display = 'none';
+            
+            // Clear channel data
+            currentChannel = null;
+            accessToken = "";
+            
+            // Reset to dashboard section
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelector('.nav-item[data-section="dashboard"]').classList.add('active');
+            
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('dashboardSection').classList.add('active');
+        }
+
+        // Initialize the app when the page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
